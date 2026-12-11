@@ -1,0 +1,60 @@
+{
+  "dataset": "Nights spent at tourist accommodation establishments by month and NUTS 2 region (from 2020 onwards)",
+  "source": "ESTAT",
+  "updated": "2026-10-20T23:00:00+0200",
+  "dimensions": {
+    "freq": 1,
+    "c_resid": 1,
+    "nace_r2": 1,
+    "month": 13,
+    "unit": 1,
+    "geo": 827,
+    "time": 6
+  },
+  "time_range": [
+    "2020",
+    "2025"
+  ],
+  "months": [
+    "TOTAL",
+    "M01",
+    "M02",
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "M09",
+    "M10",
+    "M11",
+    "M12"
+  ],
+  "geo_categories_total": 827,
+  "nuts2_regions": 274,
+  "germany_nuts2_regions": 38,
+  "germany_nuts2_with_data": 38,
+  "value_entries_total": 41619,
+  "value_entries_nonnull": 41619,
+  "nuts2_monthly_cells": 19728,
+  "nuts2_monthly_nonnull": 19176,
+  "nuts2_annual_total_rows_nonnull": 1598,
+  "spot_checks": {
+    "DE M01 2020": {
+      "expected": 22500365,
+      "got": 22500365,
+      "match": true
+    },
+    "DE M01 2021": {
+      "expected": 3861419,
+      "got": 3861419,
+      "match": true
+    },
+    "DE M01 2025": {
+      "expected": 20955570,
+      "got": 20955570,
+      "match": true
+    }
+  },
+  "spot_checks_all_match": true
+}
