@@ -1,25 +1,25 @@
 # Europe's Tourism Map
 
 An interactive dashboard of nights spent at tourist accommodation
-establishments across Europe's NUTS-2 regions, monthly, 2020–2025 — with a
+establishments across Europe's NUTS-2 regions, monthly, 2020-2025, with a
 deep dive into Germany's 38 regions. Interactive web edition (Chart.js) plus
 a Power BI package (star schema, DAX, layout spec).
 
-**Live dashboard:** coming 20 December 2026 —
+**Live dashboard:** coming 20 December 2026:
 https://rashedrana.github.io/dashboards/europe-tourism-map/
 **Data Model page:** coming 15 December 2026
 
 ## Dataset: read this first
 
 Source: **Eurostat**, dataset
-[`tour_occ_nin2m`](https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table)
-— "Nights spent at tourist accommodation establishments by month and NUTS 2
+[`tour_occ_nin2m`](https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table),
+"Nights spent at tourist accommodation establishments by month and NUTS 2
 region (from 2020 onwards)", DOI
 [10.2908/TOUR_OCC_NIN2M](https://doi.org/10.2908/TOUR_OCC_NIN2M). Pulled
 from the free Eurostat Statistics API (no key, no registration), unit `NR`
-(nights), travellers `TOTAL` (all residencies). Licence **CC BY 4.0** —
+(nights), travellers by residency (`DOM` domestic, `FOR` foreign, `TOTAL`; Day 1 pulled `TOTAL` only, Day 2 widened the pull). Licence **CC BY 4.0**:
 Eurostat is credited on the dashboard page and here. Dataset last updated by
-Eurostat on 2026-10-20; pulled 2026-12-11.
+Eurostat on 2026-10-20; pulled 2026-12-11, widened 2026-12-12.
 
 **Coverage is 2020–2025, monthly.** The dataset starts in 2020; there is no
 2012–2019 monthly NUTS-2 data in this dataset.
@@ -31,12 +31,12 @@ No number here is invented; re-run the verifier to reproduce every figure.
 
 | What | Count |
 |---|---|
-| Observations in the pull (unit NR, all residencies TOTAL) | 41,619 — all non-null |
+| Observations in the pull (unit NR, all residencies TOTAL) | 41,619, all non-null |
 | Years | 2020–2025 (6 years) |
 | Months | M01–M12 plus an annual TOTAL row |
 | Geo categories in the raw pull | 827 (EU aggregates, countries, NUTS-1/2/3) |
 | Four-character geo codes (NUTS-2 level) | 274 |
-| Germany NUTS-2 regions | 38 — all 38 have data |
+| Germany NUTS-2 regions | 38, all 38 have data |
 | NUTS-2 monthly cells (274 regions × 6 years × 12 months) | 19,728 possible, 19,176 non-null (97.2%) |
 | NUTS-2 annual rows (month TOTAL) | 1,598 non-null of 1,644 possible |
 
@@ -46,17 +46,49 @@ all residencies, nights): 2020: 22,500,365; 2021: 3,861,419 (COVID collapse);
 
 **One caveat, found in the Day 1 pull:** the 274 four-character geo codes
 mix NUTS versions (Portugal, for example, carries both NUTS 2021 codes
-PT16/PT17/PT18 and NUTS 2024 codes PT1A–PT1D) and include non-EU countries
-(CH, NO, IS, LI, AL, ME, MK, RS). Day 2 filters the region dimension to the
-official NUTS 2024 EU-27 list of 244 regions; the dashboard counts only that
-list.
+PT16/PT17/PT18 and NUTS 2024 codes PT1A to PT1D) and include non-EU
+countries (CH, NO, IS, LI, AL, ME, MK, RS). Day 2 filtered the region
+dimension to the official NUTS 2024 EU-27 list of 244 regions; the
+dashboard counts only that list.
+
+## Star schema (Day 2, 2026-12-12)
+
+Built by `scripts/build_star_schema.py` from the widened pull (all three
+residency categories, 122,471 observations) and checked after writing by
+`scripts/verify_star_schema.py`. Report: `data/verification_day2.json`.
+
+| Table | Rows | Grain |
+|---|---:|---|
+| `data/star/dim_country.csv` | 27 | one row per EU-27 country |
+| `data/star/dim_region.csv` | 244 | one row per NUTS 2024 region (Germany 38) |
+| `data/star/dim_date.csv` | 72 | one row per month, 2020-01 to 2025-12 |
+| `data/star/fact_nights_monthly.csv` | 17,304 | region x month, domestic / foreign / total nights |
+| `data/star/fact_country_monthly.csv` | 1,932 | country x month, same measures |
+| `data/star/fact_eu_annual.csv` | 6 | EU-27 annual aggregate (Eurostat publishes no EU months) |
+| `dashboard/data.json` | 244 regions, 27 countries, 72 months | aggregates for the Day 3 page |
+
+How the 244 is reached: 274 four-character codes minus 25 non-EU regions
+minus 5 superseded NUTS 2021 codes (PT16, PT17, PT18, NL31, NL33). The old
+codes are not mapped onto the new ones, because Portugal redrew its
+boundaries; mapping would invent data. Consequences, kept visible instead
+of filled: five Portuguese regions and two Dutch regions start in 2023
+(252 missing region-months), Cyprus has no 2020 (12 missing), total 264
+missing of 17,568 possible cells. Four French overseas regions report a
+total but no domestic/foreign split in 157 months; those split cells are
+blank. Country and EU totals come from Eurostat's own country and
+EU27_2020 rows, never from summing regions. Verified: annual TOTAL equals
+the sum of its 12 months for every region and country; domestic plus
+foreign equals total wherever the split exists; the EU annual aggregate
+equals the sum of country annuals exactly in 2021 and 2023 to 2025, and
+differs in 2020 (Cyprus missing) and 2022 (120,453 nights, 0.004 percent,
+recorded in the verification report, not explained away).
 
 ## Planned scope
 
 Business questions, each with its own visual type (seasonal heatmaps,
 regional treemap and choropleth-style ranking, COVID recovery slope chart,
 top-region funnel, domestic vs foreign split, Germany deep dive, and more),
-with a statistics line under every panel and a visible data-source panel —
+with a statistics line under every panel and a visible data-source panel:
 the same series standard as the Energy, Industry, EV, Sales, Accident Black
 Spots and HR Analytics dashboards. A scientific paper on this project follows
 after the dashboard (series paper #10).
@@ -69,21 +101,26 @@ after the dashboard (series paper #10).
 | `scripts/verify_pull.py` | Day 1 verifier: structure, counts, NUTS-2 subset, Germany spot checks (exit 1 on any mismatch) |
 | `data/raw/` | Raw Eurostat JSON-stat pull (local only, gitignored) |
 | `data/verification_day1.json` | Machine-readable Day 1 verification report |
-| `dashboard/` | Web dashboard (`index.html`, `data.json`) — Day 3 |
-| `data/star/` | Star-schema CSVs — Day 2 |
-| `powerbi/` | Power BI package (DAX, layout spec, model diagram) — Day 4 |
-| `notebooks/` | Key-numbers notebook — with the dashboard |
-| `outputs/` | Excel KPI workbook — with the dashboard |
-| `QUESTIONS.md` | Business question bank — Day 4 |
+| `dashboard/data.json` | Dashboard aggregates (Day 2); `index.html` follows Day 3 |
+| `data/star/` | Star-schema CSVs (Day 2, see table above) |
+| `scripts/build_star_schema.py` | Builds the star schema and `dashboard/data.json`, verifies totals against the pull |
+| `scripts/verify_star_schema.py` | Re-reads the written CSVs and JSON and checks them against each other and the pull |
+| `data/verification_day2.json` | Machine-readable Day 2 verification report |
+| `powerbi/` | Power BI package (DAX, layout spec, model diagram): Day 4 |
+| `notebooks/` | Key-numbers notebook: with the dashboard |
+| `outputs/` | Excel KPI workbook: with the dashboard |
+| `QUESTIONS.md` | Business question bank: Day 4 |
 
 ## Build
 
 ```bash
 bash scripts/pull_data.sh   # pull tour_occ_nin2m from the Eurostat API
-python3 scripts/verify_pull.py   # verify structure, counts and spot checks
+python3 scripts/verify_pull.py   # Day 1 checks on the TOTAL subset
+python3 scripts/build_star_schema.py   # star schema + dashboard/data.json
+python3 scripts/verify_star_schema.py   # check the written outputs
 ```
 
-The star schema, dashboard page, Power BI package, Data Model page and the
+The dashboard page, Power BI package, Data Model page and the
 remaining series artefacts (queries.sql, notebook, KPI workbook, data
 dictionary, README_DE.md) are built in stages over 11–20 December 2026;
 see the stage log in the project notes.

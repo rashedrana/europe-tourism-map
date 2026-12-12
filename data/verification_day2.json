@@ -1,0 +1,152 @@
+{
+  "raw_pull_observations": 122471,
+  "raw_pull_geo_categories": 827,
+  "four_char_geo_codes": 274,
+  "excluded_non_eu_regions": [
+    "AL01",
+    "AL02",
+    "AL03",
+    "CH01",
+    "CH02",
+    "CH03",
+    "CH04",
+    "CH05",
+    "CH06",
+    "CH07",
+    "IS00",
+    "LI00",
+    "ME00",
+    "MK00",
+    "NO02",
+    "NO06",
+    "NO07",
+    "NO08",
+    "NO09",
+    "NO0A",
+    "NO0B",
+    "RS11",
+    "RS12",
+    "RS21",
+    "RS22"
+  ],
+  "excluded_nuts2021_codes": [
+    "NL31",
+    "NL33",
+    "PT16",
+    "PT17",
+    "PT18"
+  ],
+  "regions_kept": 244,
+  "germany_regions": 38,
+  "csv_row_counts": {
+    "dim_country": 27,
+    "dim_region": 244,
+    "dim_date": 72,
+    "fact_nights_monthly": 17304,
+    "fact_country_monthly": 1932,
+    "fact_eu_annual": 6
+  },
+  "fact_region_month_rows": 17304,
+  "missing_region_month_cells": 264,
+  "missing_breakdown": {
+    "portugal_new_regions_2020_2022": 180,
+    "netherlands_new_regions_2020_2022": 72,
+    "cyprus_2020": 12
+  },
+  "split_missing_cells": 157,
+  "split_missing_geos": [
+    "FRY1",
+    "FRY2",
+    "FRY3",
+    "FRY5"
+  ],
+  "split_missing_by_geo": {
+    "FRY1": 26,
+    "FRY2": 25,
+    "FRY3": 52,
+    "FRY5": 54
+  },
+  "annual_vs_sum_of_months_mismatches": [],
+  "country_annual_vs_sum_of_regions": {
+    "CY 2020": "incomplete (see caveats)",
+    "ES 2020": 18,
+    "ES 2021": -1193,
+    "ES 2022": -4780,
+    "ES 2023": -1072,
+    "ES 2024": -4435,
+    "ES 2025": -3,
+    "FR 2020": -7,
+    "FR 2021": 8,
+    "FR 2022": -14146,
+    "FR 2023": 1,
+    "FR 2024": -16699,
+    "FR 2025": -1127,
+    "IE 2020": -1,
+    "IE 2022": 1,
+    "NL 2020": "incomplete (see caveats)",
+    "NL 2021": "incomplete (see caveats)",
+    "NL 2022": "incomplete (see caveats)",
+    "NL 2025": -3,
+    "PT 2020": "incomplete (see caveats)",
+    "PT 2021": "incomplete (see caveats)",
+    "PT 2022": "incomplete (see caveats)"
+  },
+  "eu_annual_check": {
+    "2020": {
+      "DOM": 1008610259,
+      "FOR": 413069975,
+      "TOTAL": 1421680234,
+      "sum_of_countries": 1417954979,
+      "difference": -3725255,
+      "countries_missing": [
+        "CY"
+      ]
+    },
+    "2021": {
+      "DOM": 1245286642,
+      "FOR": 587876318,
+      "TOTAL": 1833162960,
+      "sum_of_countries": 1833162960,
+      "difference": 0,
+      "countries_missing": []
+    },
+    "2022": {
+      "DOM": 1548700031,
+      "FOR": 1205669514,
+      "TOTAL": 2754369545,
+      "sum_of_countries": 2754249092,
+      "difference": -120453,
+      "countries_missing": []
+    },
+    "2023": {
+      "DOM": 1566048712,
+      "FOR": 1376582807,
+      "TOTAL": 2942631519,
+      "sum_of_countries": 2942631519,
+      "difference": 0,
+      "countries_missing": []
+    },
+    "2024": {
+      "DOM": 1569693081,
+      "FOR": 1452181732,
+      "TOTAL": 3021874813,
+      "sum_of_countries": 3021874813,
+      "difference": 0,
+      "countries_missing": []
+    },
+    "2025": {
+      "DOM": 1605961281,
+      "FOR": 1538747698,
+      "TOTAL": 3144708979,
+      "sum_of_countries": 3144708979,
+      "difference": 0,
+      "countries_missing": []
+    }
+  },
+  "spot_checks": {
+    "DE M01 2020": 22500365,
+    "DE M01 2021": 3861419,
+    "DE M01 2025": 20955570
+  },
+  "all_checks_passed": true
+}
