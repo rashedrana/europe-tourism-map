@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europe's Tourism Map: Tourist Nights by Region, 2020-2025</title>
+<meta name="description" content="Interactive dashboard of nights spent at tourist accommodation establishments across 244 NUTS-2 regions in the EU-27, monthly 2020-2025, with a Germany deep dive. Data: Eurostat tour_occ_nin2m, CC BY 4.0.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#68727e; --border:#e3e7ec;
+  --accent:#1d4ed8; --accent2:#0e7490; --good:#059669; --bad:#dc2626; --warm:#d97706;
+  --shadow:0 6px 22px rgba(20,40,70,.08); --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 46px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:25px;line-height:1.2}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;max-width:760px;line-height:1.5}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h3{font-size:13px;letter-spacing:1.1px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;line-height:1.45}
+.panel h3 .qnum{color:var(--accent)}
+.controls{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}
+.controls label{font-size:11px;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;font-weight:700;display:block;margin-bottom:8px}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}
+.cbtn{border:1px solid var(--border);background:var(--card);color:var(--ink);font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.cbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select{width:100%;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.kpi .v{font-size:22px;font-weight:800}
+.kpi .u{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .l{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.kpi .d{font-size:11.5px;font-weight:700;margin-top:6px}
+.d.up{color:var(--good)} .d.dn{color:var(--bad)} .d.flat{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{position:relative;height:300px}
+.chartbox.sm{height:262px}
+.chartbox.tall{height:360px}
+.statline{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55}
+.statline b{color:var(--ink)}
+.note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.srcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:13px;line-height:1.5}
+.srcgrid .k{font-size:11px;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.srcgrid a{color:var(--accent)}
+.caveats{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;padding-left:18px}
+.tm{display:flex;flex-wrap:wrap;gap:4px;min-height:262px;align-content:stretch}
+.tm div{border-radius:8px;color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:center;padding:10px;min-width:130px}
+.tm .t{font-size:13px;line-height:1.3}
+.tm .n{font-size:12px;opacity:.92;font-weight:600;margin-top:3px;line-height:1.4}
+.hmwrap{overflow-x:auto}
+.hm{border-collapse:separate;border-spacing:3px;width:100%;min-width:640px}
+.hm th{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:2px}
+.hm th.cn{text-align:left;font-size:12px;color:var(--ink);white-space:nowrap}
+.hm td{border-radius:6px;text-align:center;font-size:11.5px;font-weight:700;padding:6px 2px;color:#17352a}
+.hm tr.hl th{color:var(--accent)}
+.wf{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:320px}
+.wf i{aspect-ratio:1;border-radius:3px;display:block}
+.wflegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.smcard{border:1px solid var(--border);border-radius:10px;padding:10px}
+.smcard.hl{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.smcard h4{font-size:12.5px;margin-bottom:8px}
+.smbar{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:4px}
+.smbar .lb{width:30px;color:var(--muted);flex:0 0 30px}
+.smbar .tr{flex:1;height:12px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.smbar .fl{height:100%;border-radius:4px;background:var(--accent2)}
+.smbar .vl{width:44px;text-align:right;font-weight:700}
+.gaugewrap{position:relative;height:220px;max-width:320px;margin:0 auto}
+.gaugecenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;padding-top:34px}
+.gaugecenter .gv{font-size:30px;font-weight:800}
+.gaugecenter .gl{font-size:11.5px;color:var(--muted);font-weight:600}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+footer a{color:var(--accent)}
+#err{display:none;border:1px solid var(--bad);color:var(--bad);border-radius:var(--radius);padding:14px;margin-bottom:14px;font-size:13px;background:#fff5f5}
+@media (max-width:980px){
+  .srcgrid{grid-template-columns:repeat(2,1fr)} .kpis{grid-template-columns:repeat(3,1fr)}
+  .controls,.grid2,.grid2b{grid-template-columns:1fr} .smgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){ .kpis{grid-template-columns:repeat(2,1fr)} .smgrid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Europe's Tourism Map <span class="thin">tourist nights by region, 2020-2025</span></h1>
+    <p class="sub">Nights spent at tourist accommodation establishments in 244 NUTS-2 regions across the EU-27, monthly, with a deep dive into Germany's 38 regions. Every number on this page is computed in your browser from the verified Eurostat pull in <b>data.json</b>.</p>
+  </div>
+  <nav class="links">
+    <a href="https://github.com/rashedrana/europe-tourism-map">GitHub repo</a>
+    <a href="model.html">Data Model page</a>
+    <a href="https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table">Eurostat dataset</a>
+  </nav>
+</header>
+
+<div id="err"></div>
+
+<section class="panel" aria-label="Slicers">
+  <div class="controls">
+    <div>
+      <label>Year</label>
+      <div class="btnrow" id="yearBtns"></div>
+    </div>
+    <div>
+      <label for="countrySel">Country focus</label>
+      <select id="countrySel"></select>
+    </div>
+    <div>
+      <label>Ranking measure</label>
+      <div class="btnrow" id="metricBtns">
+        <button class="cbtn on" data-metric="total">Total</button>
+        <button class="cbtn" data-metric="domestic">Domestic</button>
+        <button class="cbtn" data-metric="foreign">Foreign</button>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="scopeNote"></p>
+</section>
+
+<section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+<section class="panel">
+  <h3><span class="qnum">Q1</span> How did the monthly rhythm of European tourism collapse and recover, 2020-2025?</h3>
+  <div class="chartbox tall"><canvas id="cTrend"></canvas></div>
+  <p class="statline" id="sTrend"></p>
+</section>
+
+<div class="grid2">
+  <section class="panel">
+    <h3><span class="qnum">Q2</span> Which countries host the most tourist nights in the selected year?</h3>
+    <div class="chartbox tall"><canvas id="cRank"></canvas></div>
+    <p class="statline" id="sRank"></p>
+  </section>
+  <section class="panel">
+    <h3><span class="qnum">Q3</span> How much of each top destination is domestic, and how much is foreign?</h3>
+    <div class="chartbox tall"><canvas id="cSplit"></canvas></div>
+    <p class="statline" id="sSplit"></p>
+  </section>
+</div>
+
+<section class="panel">
+  <h3><span class="qnum">Q4</span> When does each top country fill up? Month share of the selected year</h3>
+  <div class="hmwrap" id="heatmap"></div>
+  <p class="statline" id="sHeat"></p>
+</section>
+
+<div class="grid2b">
+  <section class="panel">
+    <h3><span class="qnum">Q5</span> Which countries drove the EU recovery since 2021?</h3>
+    <div class="chartbox"><canvas id="cWater"></canvas></div>
+    <p class="statline" id="sWater"></p>
+  </section>
+  <section class="panel">
+    <h3><span class="qnum">Q6</span> How fast did the big destinations grow back? Annual nights, 2021 = 100</h3>
+    <div class="chartbox"><canvas id="cIndex"></canvas></div>
+    <p class="statline" id="sIndex"></p>
+  </section>
+</div>
+
+<section class="panel">
+  <h3><span class="qnum">Q7</span> Which regions carry European tourism in the selected year?</h3>
+  <div class="tm" id="treemap"></div>
+  <p class="statline" id="sTree"></p>
+</section>
+
+<div class="grid2">
+  <section class="panel">
+    <h3><span class="qnum">Q8</span> Are foreign-led regions also the most seasonal? One bubble per region</h3>
+    <div class="chartbox tall"><canvas id="cBubble"></canvas></div>
+    <p class="statline" id="sBubble"></p>
+  </section>
+  <section class="panel">
+    <h3><span class="qnum">Q9</span> Germany deep dive: which of the 38 regions lead?</h3>
+    <div class="chartbox tall"><canvas id="cGermany"></canvas></div>
+    <p class="statline" id="sGermany"></p>
+  </section>
+</div>
+
+<div class="grid2b">
+  <section class="panel">
+    <h3><span class="qnum">Q10</span> Out of every 100 EU tourist nights, how many are foreign?</h3>
+    <div class="wf" id="waffle"></div>
+    <div class="wflegend" id="waffleLegend"></div>
+    <p class="statline" id="sWaffle"></p>
+  </section>
+  <section class="panel">
+    <h3><span class="qnum">Q11</span> How foreign-led is the focus country, against the EU average?</h3>
+    <div class="gaugewrap">
+      <canvas id="cGauge"></canvas>
+      <div class="gaugecenter"><div class="gv" id="gaugeVal"></div><div class="gl" id="gaugeLab"></div></div>
+    </div>
+    <p class="statline" id="sGauge"></p>
+  </section>
+</div>
+
+<section class="panel">
+  <h3><span class="qnum">Q12</span> What does the season look like in the six biggest destinations?</h3>
+  <div class="smgrid" id="smallMult"></div>
+  <p class="statline" id="sSmall"></p>
+</section>
+
+<section class="panel">
+  <h3><span class="qnum">Q13</span> Which countries are most concentrated in a single peak month?</h3>
+  <div class="chartbox"><canvas id="cPeak"></canvas></div>
+  <p class="statline" id="sPeak"></p>
+</section>
+
+<section class="panel" aria-label="Data source">
+  <h3>Data source</h3>
+  <div class="srcgrid" id="srcGrid"></div>
+  <ul class="caveats" id="caveats"></ul>
+</section>
+
+<footer>
+  Built by Rashed Rana as part of a Power BI dashboard portfolio series. The web edition reads
+  <b>dashboard/data.json</b>, aggregated from the star schema in <b>data/star/</b>; the Power BI package
+  (DAX measures, layout spec, model diagram) lives in the same repo. Source credit: Eurostat, CC BY 4.0.
+</footer>
+</div>
+
+<script>
+"use strict";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const PALETTE = ["#1d4ed8","#0e7490","#d97706","#059669","#7c3aed","#dc2626","#0891b2","#65a30d","#db2777","#475569"];
+const state = { yearIdx: 5, focus: "DE", metric: "total" };
+let D = null;
+const charts = {};
+
+const fmt = n => n == null ? "no data" : Math.round(n).toLocaleString("en-GB");
+const fmtM = n => n == null ? "no data" : (Math.abs(n) >= 1e9 ? (n/1e9).toFixed(2) + " bn"
+  : Math.abs(n) >= 1e6 ? (n/1e6).toFixed(1) + " m" : fmt(n));
+const pct = (a,b,dp=1) => (a == null || !b) ? "no data" : (100*a/b).toFixed(dp) + "%";
+const signed = n => (n >= 0 ? "+" : "") + fmtM(n);
+const el = id => document.getElementById(id);
+const year = () => D.years[state.yearIdx];
+const focusCountry = () => D.countries.find(c => c.code === state.focus);
+const annualOf = (c, metric, yi) => c["annual_" + metric][yi];
+
+function makeChart(id, config){
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(el(id), config);
+}
+const axisM = { ticks:{ callback:v => fmtM(v) }, grid:{ color:"#eef1f4" } };
+const axisPct = { ticks:{ callback:v => v + "%" }, grid:{ color:"#eef1f4" } };
+const legend = { position:"bottom", labels:{ boxWidth:12, font:{ size:11 } } };
+const tipM = { callbacks:{ label: c => " " + c.dataset.label + ": " + fmt(c.parsed.y ?? c.parsed.x) + " nights" } };
+
+function renderKpis(){
+  const yi = state.yearIdx, eu = D.eu_annual[yi], prev = D.eu_annual[yi-1];
+  const ranked = [...D.countries].filter(c => c.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]);
+  const topC = ranked[0];
+  const regions = D.regions.filter(r => r.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]);
+  const topR = regions[0];
+  const de = D.countries.find(c => c.code === "DE");
+  const deRank = ranked.findIndex(c => c.code === "DE") + 1;
+  const euMonths = D.eu_monthly_sum_of_countries.slice(yi*12, yi*12+12);
+  const peakI = euMonths.indexOf(Math.max(...euMonths));
+  const yoy = prev ? 100*(eu.total - prev.total)/prev.total : null;
+  const cards = [
+    { v: fmtM(eu.total), l: "EU tourist nights, " + year(),
+      d: yoy == null ? "first year in dataset" : (yoy >= 0 ? "+" : "") + yoy.toFixed(1) + "% vs " + D.years[yi-1],
+      cls: yoy == null ? "flat" : (yoy >= 0 ? "up" : "dn") },
+    { v: pct(eu.foreign, eu.total), l: "foreign share of EU nights",
+      d: fmtM(eu.foreign) + " foreign nights", cls:"flat" },
+    { v: MONTHS[peakI] + " " + year(), l: "EU peak month (sum of countries)",
+      d: fmtM(euMonths[peakI]) + " nights, " + pct(euMonths[peakI], eu.total) + " of the year", cls:"flat" },
+    { v: topC.name, l: "largest destination country",
+      d: fmtM(topC.annual_total[yi]) + " nights, " + pct(topC.annual_total[yi], eu.total) + " of EU", cls:"flat" },
+    { v: topR.name, l: "largest region (" + topR.country_name + ")",
+      d: fmtM(topR.annual_total[yi]) + " nights", cls:"flat" },
+    { v: fmtM(de.annual_total[yi]), l: "Germany tourist nights, rank " + deRank + " of 27",
+      d: pct(de.annual_foreign[yi], de.annual_total[yi]) + " foreign, 38 regions", cls:"flat" }
+  ];
+  el("kpis").innerHTML = cards.map(c =>
+    `<div class="kpi"><div class="v">${c.v}</div><div class="l">${c.l}</div><div class="d ${c.cls}">${c.d}</div></div>`).join("");
+  el("scopeNote").textContent = year() === 2020
+    ? "Scope note: Cyprus has no 2020 data in this dataset, so the 2020 EU monthly line and country ranking cover 26 reporting countries. The EU annual total is Eurostat's own EU27_2020 aggregate."
+    : "Scope: 27 countries, 244 NUTS-2 regions. Five Portuguese and two Dutch regions exist only from 2023 under NUTS 2024; earlier cells are missing, never shown as zero.";
+}
+
+function renderTrend(){
+  const f = focusCountry();
+  makeChart("cTrend", { type:"line",
+    data:{ labels: D.months, datasets:[
+      { label:"EU, sum of reporting countries", data: D.eu_monthly_sum_of_countries,
+        borderColor:"#1d4ed8", backgroundColor:"rgba(29,78,216,.14)", fill:true, pointRadius:0, borderWidth:2, tension:.25, yAxisID:"y" },
+      { label: f.name, data: f.monthly_total, borderColor:"#d97706", pointRadius:0, borderWidth:2, tension:.25, yAxisID:"y1" }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:"index", intersect:false },
+      plugins:{ legend, tooltip: tipM },
+      scales:{ x:{ ticks:{ maxTicksLimit:12, font:{size:10} }, grid:{ display:false } },
+               y: axisM, y1:{ position:"right", ticks:{ callback:v => fmtM(v) }, grid:{ display:false } } } }
+  });
+  const all = D.eu_monthly_sum_of_countries;
+  const lowI = all.indexOf(Math.min(...all)), highI = all.indexOf(Math.max(...all));
+  const fVals = f.monthly_total.filter(v => v != null);
+  el("sTrend").innerHTML =
+    `EU monthly nights bottomed at <b>${fmt(all[lowI])}</b> in <b>${D.months[lowI]}</b> and peaked at ` +
+    `<b>${fmt(all[highI])}</b> in <b>${D.months[highI]}</b>, a factor of <b>${(all[highI]/all[lowI]).toFixed(1)}x</b>. ` +
+    `${f.name} (right axis) ranged from <b>${fmt(Math.min(...fVals))}</b> to <b>${fmt(Math.max(...fVals))}</b> nights in a month. ` +
+    `Eurostat publishes the EU aggregate annually only, so the EU monthly line is the sum of reporting countries (2020 without Cyprus).`;
+}
+
+function renderRank(){
+  const yi = state.yearIdx, m = state.metric;
+  const ranked = [...D.countries].filter(c => annualOf(c,m,yi) != null)
+    .sort((a,b) => annualOf(b,m,yi) - annualOf(a,m,yi));
+  makeChart("cRank", { type:"bar",
+    data:{ labels: ranked.map(c => c.name), datasets:[{
+      label: m[0].toUpperCase() + m.slice(1) + " nights, " + year(),
+      data: ranked.map(c => annualOf(c,m,yi)),
+      backgroundColor: ranked.map(c => c.code === state.focus ? "#d97706" : "#1d4ed8"),
+      borderRadius:4 }]},
+    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip: tipM },
+      scales:{ x: axisM, y:{ ticks:{ font:{size:10.5} }, grid:{ display:false } } } }
+  });
+  const top3 = ranked.slice(0,3), sumTop3 = top3.reduce((s,c) => s + annualOf(c,m,yi), 0);
+  const euVal = D.eu_annual[yi][m];
+  const fRank = ranked.findIndex(c => c.code === state.focus) + 1;
+  el("sRank").innerHTML =
+    `Top 3 by ${m} nights in ${year()}: <b>${top3.map(c => c.name + " " + fmtM(annualOf(c,m,yi))).join(", ")}</b>, ` +
+    `together <b>${pct(sumTop3, euVal)}</b> of the EU ${m === "total" ? "total" : m + " total"} (${fmtM(euVal)}). ` +
+    `${focusCountry().name} ranks <b>${fRank} of ${ranked.length}</b> reporting countries` +
+    (ranked.length < 27 ? " (Cyprus has no 2020 data)." : ".");
+}
+
+function renderSplit(){
+  const yi = state.yearIdx;
+  const top = [...D.countries].filter(c => c.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]).slice(0,10);
+  makeChart("cSplit", { type:"bar",
+    data:{ labels: top.map(c => c.name), datasets:[
+      { label:"Domestic", data: top.map(c => 100*c.annual_domestic[yi]/c.annual_total[yi]), backgroundColor:"#0e7490", borderRadius:3 },
+      { label:"Foreign", data: top.map(c => 100*c.annual_foreign[yi]/c.annual_total[yi]), backgroundColor:"#d97706", borderRadius:3 }
+    ]},
+    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{ legend, tooltip:{ callbacks:{ label: c => " " + c.dataset.label + ": " + c.parsed.x.toFixed(1) + "%" } } },
+      scales:{ x:{ ...axisPct, stacked:true, max:100 }, y:{ stacked:true, ticks:{ font:{size:10.5} }, grid:{ display:false } } } }
+  });
+  const byForeign = [...D.countries].filter(c => c.annual_total[yi] != null)
+    .sort((a,b) => b.annual_foreign[yi]/b.annual_total[yi] - a.annual_foreign[yi]/a.annual_total[yi]);
+  const most = byForeign[0], least = byForeign[byForeign.length-1];
+  el("sSplit").innerHTML =
+    `Most foreign-led country in ${year()}: <b>${most.name}</b> at <b>${pct(most.annual_foreign[yi], most.annual_total[yi])}</b> foreign. ` +
+    `Most domestic-led: <b>${least.name}</b> at <b>${pct(least.annual_domestic[yi], least.annual_total[yi])}</b> domestic. ` +
+    `EU average: <b>${pct(D.eu_annual[yi].foreign, D.eu_annual[yi].total)}</b> foreign.`;
+}
+
+function renderHeat(){
+  const yi = state.yearIdx;
+  const top = [...D.countries].filter(c => c.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]).slice(0,12);
+  let maxShare = 0;
+  const rows = top.map(c => {
+    const shares = c.monthly_total.slice(yi*12, yi*12+12)
+      .map(v => v == null ? null : 100*v/c.annual_total[yi]);
+    shares.forEach(s => { if (s != null && s > maxShare) maxShare = s; });
+    return { c, shares };
+  });
+  const cell = s => s == null ? `<td style="background:#eef1f4;color:#68727e">n/a</td>`
+    : `<td style="background:rgba(14,116,144,${(0.08 + 0.85*s/maxShare).toFixed(2)});color:${s/maxShare > .55 ? "#fff" : "#17352a"}">${s.toFixed(1)}</td>`;
+  el("heatmap").innerHTML =
+    `<table class="hm"><tr><th class="cn">Country \\ month share %</th>${MONTHS.map(m => `<th>${m}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr class="${r.c.code === state.focus ? "hl" : ""}"><th class="cn">${r.c.name}</th>${r.shares.map(cell).join("")}</tr>`).join("") +
+    `</table>`;
+  let best = null;
+  rows.forEach(r => r.shares.forEach((s,i) => { if (s != null && (!best || s > best.s)) best = { s, name:r.c.name, month:MONTHS[i] }; }));
+  const flat = rows.map(r => ({ name:r.c.name, range: Math.max(...r.shares.filter(s => s != null)) - Math.min(...r.shares.filter(s => s != null)) }))
+    .sort((a,b) => a.range - b.range)[0];
+  el("sHeat").innerHTML =
+    `Strongest single month among the top 12 in ${year()}: <b>${best.name} in ${best.month}</b>, <b>${best.s.toFixed(1)}%</b> of its whole year. ` +
+    `Flattest season: <b>${flat.name}</b>, only <b>${flat.range.toFixed(1)} percentage points</b> between its quietest and busiest month. ` +
+    `A flat 1/12 split would read 8.3 in every cell.`;
+}
+
+function renderWater(){
+  const baseIdx = 1; // 2021: first year all 27 countries report
+  const endIdx = state.yearIdx > baseIdx ? state.yearIdx : 5;
+  const deltas = D.countries.map(c => ({ name:c.name, code:c.code,
+      d: c.annual_total[endIdx] - c.annual_total[baseIdx] }))
+    .sort((a,b) => b.d - a.d);
+  const top = deltas.slice(0,8);
+  const rest = deltas.slice(8).reduce((s,x) => s + x.d, 0);
+  const steps = [{ name:"EU " + D.years[baseIdx], d: D.eu_annual[baseIdx].total, total:true },
+    ...top, { name:"Other 19 countries", d: rest },
+    { name:"EU " + D.years[endIdx], d: D.eu_annual[endIdx].total, total:true }];
+  let run = 0;
+  const bars = steps.map(s => {
+    if (s.total){ run = s.d; return [0, s.d]; }
+    const from = run; run += s.d; return [from, run];
+  });
+  makeChart("cWater", { type:"bar",
+    data:{ labels: steps.map(s => s.name), datasets:[{
+      label:"Tourist nights", data: bars, borderRadius:4,
+      backgroundColor: steps.map(s => s.total ? "#1d4ed8" : (s.d >= 0 ? "#059669" : "#dc2626")) }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label: c => {
+          const s = steps[c.dataIndex];
+          return s.total ? " Total: " + fmt(s.d) + " nights" : " Change: " + signed(s.d) + " nights";
+        } } } },
+      scales:{ y: axisM, x:{ ticks:{ font:{size:9.5}, maxRotation:38, minRotation:38 }, grid:{ display:false } } } }
+  });
+  const euDelta = D.eu_annual[endIdx].total - D.eu_annual[baseIdx].total;
+  el("sWater").innerHTML =
+    `EU nights grew by <b>${signed(euDelta)}</b> from ${D.years[baseIdx]} to ${D.years[endIdx]} ` +
+    `(<b>${fmtM(D.eu_annual[baseIdx].total)}</b> to <b>${fmtM(D.eu_annual[endIdx].total)}</b>). ` +
+    `Biggest driver: <b>${top[0].name}</b> at <b>${signed(top[0].d)}</b>, ` +
+    `<b>${pct(top[0].d, euDelta)}</b> of the whole EU increase. Base year is 2021 because Cyprus has no 2020 data.`;
+}
+
+function renderIndex(){
+  const top = [...D.countries].sort((a,b) => b.annual_total[5] - a.annual_total[5]).slice(0,8);
+  makeChart("cIndex", { type:"line",
+    data:{ labels: D.years, datasets: top.map((c,i) => ({
+      label: c.name,
+      data: c.annual_total.map(v => v == null ? null : 100*v/c.annual_total[1]),
+      borderColor: PALETTE[i % PALETTE.length], pointRadius:3, borderWidth:2, tension:.2, spanGaps:false }))},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend, tooltip:{ callbacks:{ label: c => " " + c.dataset.label + ": " + c.parsed.y.toFixed(0) + " (2021 = 100)" } } },
+      scales:{ y:{ ticks:{ callback:v => v }, grid:{ color:"#eef1f4" } }, x:{ grid:{ display:false } } } }
+  });
+  const grown = [...D.countries].filter(c => c.annual_total[1] && c.annual_total[5])
+    .map(c => ({ name:c.name, g: 100*(c.annual_total[5]-c.annual_total[1])/c.annual_total[1] }))
+    .sort((a,b) => b.g - a.g);
+  el("sIndex").innerHTML =
+    `Fastest recovery 2021 to 2025: <b>${grown[0].name}</b> at <b>+${grown[0].g.toFixed(0)}%</b>. ` +
+    `Slowest: <b>${grown[grown.length-1].name}</b> at <b>${grown[grown.length-1].g >= 0 ? "+" : ""}${grown[grown.length-1].g.toFixed(0)}%</b>. ` +
+    `EU total grew <b>+${(100*(D.eu_annual[5].total-D.eu_annual[1].total)/D.eu_annual[1].total).toFixed(0)}%</b> over the same span. ` +
+    `2021 is the base because it is the first year all 27 countries report.`;
+}
+
+function renderTree(){
+  const yi = state.yearIdx;
+  const regions = D.regions.filter(r => r.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]);
+  const top = regions.slice(0,14);
+  const max = top[0].annual_total[yi];
+  el("treemap").innerHTML = top.map((r,i) => {
+    const share = r.annual_total[yi]/max;
+    return `<div style="flex:${Math.max(share,0.22).toFixed(2)} 1 ${Math.round(120+220*share)}px;background:${PALETTE[i % PALETTE.length]}">` +
+      `<span class="t">${r.name}</span><span class="n">${r.country_name} · ${fmtM(r.annual_total[yi])} nights · ` +
+      `${pct(r.annual_foreign[yi], r.annual_total[yi], 0)} foreign</span></div>`;
+  }).join("");
+  const top10 = regions.slice(0,10).reduce((s,r) => s + r.annual_total[yi], 0);
+  const regionSum = regions.reduce((s,r) => s + r.annual_total[yi], 0);
+  el("sTree").innerHTML =
+    `Largest region in ${year()}: <b>${top[0].name} (${top[0].country_name})</b> with <b>${fmt(top[0].annual_total[yi])}</b> nights. ` +
+    `The top 10 of ${regions.length} reporting regions hold <b>${pct(top10, regionSum)}</b> of all region nights ` +
+    `(<b>${fmtM(regionSum)}</b> summed over regions; country and EU totals on this page use Eurostat's own country rows).`;
+}
+
+function renderBubble(){
+  const yi = state.yearIdx;
+  const pts = [], focusPts = [];
+  let skipped = 0;
+  D.regions.forEach(r => {
+    const total = r.annual_total[yi], foreign = r.annual_foreign[yi];
+    const months = r.monthly_total.slice(yi*12, yi*12+12).filter(v => v != null);
+    if (!total || foreign == null || months.length < 12){ skipped++; return; }
+    const p = { x: 100*foreign/total, y: 100*Math.max(...months)/total,
+      r: Math.max(2.5, Math.min(16, Math.sqrt(total)/900)),
+      label: r.name + " (" + r.country_name + ")", total };
+    (r.country === state.focus ? focusPts : pts).push(p);
+  });
+  makeChart("cBubble", { type:"bubble",
+    data:{ datasets:[
+      { label:"Other regions", data: pts, backgroundColor:"rgba(29,78,216,.35)", borderColor:"#1d4ed8" },
+      { label: focusCountry().name + " regions", data: focusPts, backgroundColor:"rgba(217,119,6,.55)", borderColor:"#d97706" }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend, tooltip:{ callbacks:{ label: c =>
+        ` ${c.raw.label}: ${c.raw.x.toFixed(1)}% foreign, peak month ${c.raw.y.toFixed(1)}% of year, ${fmtM(c.raw.total)} nights` } } },
+      scales:{
+        x:{ title:{ display:true, text:"Foreign share of nights (%)" }, ...axisPct },
+        y:{ title:{ display:true, text:"Peak month share of year (%)" }, ...axisPct } } }
+  });
+  const all = [...pts, ...focusPts];
+  const mx = all.reduce((s,p) => s + p.x, 0)/all.length;
+  const my = all.reduce((s,p) => s + p.y, 0)/all.length;
+  const cov = all.reduce((s,p) => s + (p.x-mx)*(p.y-my), 0);
+  const corr = cov / Math.sqrt(all.reduce((s,p) => s + (p.x-mx)**2, 0) * all.reduce((s,p) => s + (p.y-my)**2, 0));
+  const extreme = [...all].sort((a,b) => b.y - a.y)[0];
+  el("sBubble").innerHTML =
+    `<b>${all.length}</b> regions plotted for ${year()}` +
+    (skipped ? ` (${skipped} skipped: no data that year or no foreign split)` : "") +
+    `. Correlation between foreign share and peak-month concentration: <b>r = ${corr.toFixed(2)}</b>. ` +
+    `Most seasonal region: <b>${extreme.label}</b>, peak month <b>${extreme.y.toFixed(1)}%</b> of its year, ` +
+    `<b>${extreme.x.toFixed(1)}%</b> foreign. Bubble size grows with total nights.`;
+}
+
+function renderGermany(){
+  const yi = state.yearIdx;
+  const de = D.regions.filter(r => r.country === "DE" && r.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]);
+  const top = de.slice(0,15);
+  makeChart("cGermany", { type:"bar",
+    data:{ labels: top.map(r => r.name), datasets:[
+      { label:"Domestic", data: top.map(r => r.annual_total[yi] - (r.annual_foreign[yi] ?? 0)), backgroundColor:"#0e7490", borderRadius:3 },
+      { label:"Foreign", data: top.map(r => r.annual_foreign[yi] ?? 0), backgroundColor:"#d97706", borderRadius:3 }
+    ]},
+    options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false,
+      plugins:{ legend, tooltip: tipM },
+      scales:{ x:{ ...axisM, stacked:true }, y:{ stacked:true, ticks:{ font:{size:10.5} }, grid:{ display:false } } } }
+  });
+  const deCountry = D.countries.find(c => c.code === "DE");
+  const top5 = de.slice(0,5).reduce((s,r) => s + r.annual_total[yi], 0);
+  const mostForeign = [...de].sort((a,b) => (b.annual_foreign[yi]/b.annual_total[yi]) - (a.annual_foreign[yi]/a.annual_total[yi]))[0];
+  el("sGermany").innerHTML =
+    `Germany hosted <b>${fmt(deCountry.annual_total[yi])}</b> nights in ${year()} across its 38 regions. ` +
+    `Leader: <b>${de[0].name}</b> with <b>${fmtM(de[0].annual_total[yi])}</b>; the top 5 regions hold ` +
+    `<b>${pct(top5, deCountry.annual_total[yi])}</b> of the national total. Most foreign-led German region: ` +
+    `<b>${mostForeign.name}</b> at <b>${pct(mostForeign.annual_foreign[yi], mostForeign.annual_total[yi])}</b> foreign.`;
+}
+
+function renderWaffleGauge(){
+  const yi = state.yearIdx, eu = D.eu_annual[yi];
+  const foreignSquares = Math.round(100*eu.foreign/eu.total);
+  el("waffle").innerHTML = Array.from({length:100}, (_,i) =>
+    `<i style="background:${i < foreignSquares ? "#d97706" : "#0e7490"}"></i>`).join("");
+  el("waffleLegend").innerHTML =
+    `<span><span class="sw" style="background:#d97706"></span>Foreign <b>${foreignSquares}</b> of 100</span>` +
+    `<span><span class="sw" style="background:#0e7490"></span>Domestic <b>${100-foreignSquares}</b> of 100</span>`;
+  el("sWaffle").innerHTML =
+    `Exact split in ${year()}: <b>${fmt(eu.foreign)}</b> foreign and <b>${fmt(eu.domestic)}</b> domestic nights, ` +
+    `so <b>${pct(eu.foreign, eu.total)}</b> foreign. In 2020 the foreign share was ` +
+    `<b>${pct(D.eu_annual[0].foreign, D.eu_annual[0].total)}</b>; the recovery since then is mostly a foreign-guest story.`;
+
+  const f = focusCountry();
+  const fShare = f.annual_total[yi] ? 100*f.annual_foreign[yi]/f.annual_total[yi] : null;
+  const euShare = 100*eu.foreign/eu.total;
+  makeChart("cGauge", { type:"doughnut",
+    data:{ datasets:[{ data: fShare == null ? [0,100] : [fShare, 100-fShare],
+      backgroundColor:["#d97706","#e3e7ec"], borderWidth:0 }]},
+    options:{ responsive:true, maintainAspectRatio:false, rotation:-90, circumference:180, cutout:"68%",
+      plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } }
+  });
+  el("gaugeVal").textContent = fShare == null ? "no data" : fShare.toFixed(1) + "%";
+  el("gaugeLab").textContent = f.name + " foreign share, " + year();
+  el("sGauge").innerHTML = fShare == null
+    ? `${f.name} has no ${year()} data in this dataset (Cyprus starts in 2021), so the gauge stays empty rather than showing a made-up zero.`
+    : `${f.name} is <b>${Math.abs(fShare-euShare).toFixed(1)} percentage points</b> ` +
+      `${fShare >= euShare ? "above" : "below"} the EU foreign share of <b>${euShare.toFixed(1)}%</b> in ${year()}, ` +
+      `with <b>${fmt(f.annual_foreign[yi])}</b> foreign nights out of <b>${fmt(f.annual_total[yi])}</b>.`;
+}
+
+function renderSmall(){
+  const yi = state.yearIdx;
+  const top = [...D.countries].filter(c => c.annual_total[yi] != null)
+    .sort((a,b) => b.annual_total[yi] - a.annual_total[yi]).slice(0,6);
+  el("smallMult").innerHTML = top.map(c => {
+    const shares = c.monthly_total.slice(yi*12, yi*12+12)
+      .map(v => v == null ? null : 100*v/c.annual_total[yi]);
+    const max = Math.max(...shares.filter(s => s != null));
+    return `<div class="smcard ${c.code === state.focus ? "hl" : ""}"><h4>${c.name} · ${fmtM(c.annual_total[yi])} nights</h4>` +
+      shares.map((s,i) => `<div class="smbar"><span class="lb">${MONTHS[i]}</span>` +
+        `<span class="tr"><span class="fl" style="display:block;width:${s == null ? 0 : (100*s/max).toFixed(1)}%"></span></span>` +
+        `<span class="vl">${s == null ? "n/a" : s.toFixed(1) + "%"}</span></div>`).join("") + `</div>`;
+  }).join("");
+  const peaks = top.map(c => {
+    const months = c.monthly_total.slice(yi*12, yi*12+12);
+    const i = months.indexOf(Math.max(...months.filter(v => v != null)));
+    return c.name + " peaks in " + MONTHS[i];
+  });
+  el("sSmall").innerHTML =
+    `Monthly profile as share of each country's own ${year()} total, so shape is comparable across sizes. ` +
+    peaks.join("; ") + `. A perfectly flat season would read 8.3% every month.`;
+}
+
+function renderPeak(){
+  const yi = state.yearIdx;
+  const rows = D.countries.filter(c => c.annual_total[yi] != null).map(c => {
+    const months = c.monthly_total.slice(yi*12, yi*12+12);
+    const i = months.indexOf(Math.max(...months.filter(v => v != null)));
+    return { name:c.name, code:c.code, share: 100*months[i]/c.annual_total[yi], month: MONTHS[i] };
+  }).sort((a,b) => b.share - a.share);
+  makeChart("cPeak", { type:"bar",
+    data:{ labels: rows.map(r => r.name), datasets:[{
+      label:"Peak month share of year (%)", data: rows.map(r => r.share),
+      backgroundColor: rows.map(r => r.code === state.focus ? "#d97706" : "#0e7490"), borderRadius:4 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label: c => ` Peak: ${rows[c.dataIndex].month}, ${c.parsed.y.toFixed(1)}% of the year` } } },
+      scales:{ y: axisPct, x:{ ticks:{ font:{size:9.5}, maxRotation:45, minRotation:45 }, grid:{ display:false } } } }
+  });
+  const summer = rows.filter(r => ["Jun","Jul","Aug"].includes(r.month)).length;
+  el("sPeak").innerHTML =
+    `Most concentrated in ${year()}: <b>${rows[0].name}</b>, with <b>${rows[0].share.toFixed(1)}%</b> of its year in ${rows[0].month} alone. ` +
+    `Least concentrated: <b>${rows[rows.length-1].name}</b> at <b>${rows[rows.length-1].share.toFixed(1)}%</b>. ` +
+    `<b>${summer} of ${rows.length}</b> reporting countries peak in June, July or August.`;
+}
+
+function renderSource(){
+  const m = D.meta, v = m.verified_counts;
+  el("srcGrid").innerHTML = [
+    ["Source", `Eurostat, <a href="https://doi.org/10.2908/TOUR_OCC_NIN2M">DOI 10.2908/TOUR_OCC_NIN2M</a> (tour_occ_nin2m)`],
+    ["Licence", "CC BY 4.0. Eurostat credited here and in the README."],
+    ["Coverage", m.coverage],
+    ["Verified size", `${fmt(v.raw_pull_observations)} observations pulled; ${fmt(v.fact_region_month_rows)} region-month rows; ` +
+      `${fmt(v.fact_country_month_rows)} country-month rows; ${v.missing_region_month_cells} missing region-month cells kept blank.`]
+  ].map(([k,val]) => `<div><div class="k">${k}</div>${val}</div>`).join("");
+  el("caveats").innerHTML = m.caveats.map(c => `<li>${c}</li>`).join("");
+}
+
+function renderAll(){
+  renderKpis(); renderTrend(); renderRank(); renderSplit(); renderHeat();
+  renderWater(); renderIndex(); renderTree(); renderBubble(); renderGermany();
+  renderWaffleGauge(); renderSmall(); renderPeak();
+}
+
+async function init(){
+  try {
+    const res = await fetch("data.json");
+    if (!res.ok) throw new Error("data.json returned HTTP " + res.status);
+    D = await res.json();
+  } catch (e) {
+    el("err").style.display = "block";
+    el("err").textContent = "Could not load data.json (" + e.message + "). Serve this folder over HTTP, for example: python3 -m http.server";
+    return;
+  }
+  el("yearBtns").innerHTML = D.years.map((y,i) =>
+    `<button class="cbtn ${i === state.yearIdx ? "on" : ""}" data-year="${i}">${y}</button>`).join("");
+  el("yearBtns").addEventListener("click", e => {
+    const b = e.target.closest("[data-year]"); if (!b) return;
+    state.yearIdx = Number(b.dataset.year);
+    el("yearBtns").querySelectorAll(".cbtn").forEach(x => x.classList.toggle("on", x === b));
+    renderAll();
+  });
+  const sel = el("countrySel");
+  sel.innerHTML = [...D.countries].sort((a,b) => a.name.localeCompare(b.name))
+    .map(c => `<option value="${c.code}" ${c.code === state.focus ? "selected" : ""}>${c.name} (${c.region_count} regions)</option>`).join("");
+  sel.addEventListener("change", () => { state.focus = sel.value; renderAll(); });
+  el("metricBtns").addEventListener("click", e => {
+    const b = e.target.closest("[data-metric]"); if (!b) return;
+    state.metric = b.dataset.metric;
+    el("metricBtns").querySelectorAll(".cbtn").forEach(x => x.classList.toggle("on", x === b));
+    renderRank();
+  });
+  renderSource();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>

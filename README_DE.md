@@ -101,7 +101,7 @@ diesem Projekt folgt nach dem Dashboard (Serienpaper Nr. 10).
 | `scripts/verify_pull.py` | Prüfer für Tag 1: Struktur, Zahlen, NUTS-2-Teilmenge, Deutschland-Stichproben (Exit 1 bei jeder Abweichung) |
 | `data/raw/` | Roher Eurostat-JSON-stat-Abruf (nur lokal, gitignored) |
 | `data/verification_day1.json` | Maschinenlesbarer Prüfbericht für Tag 1 |
-| `dashboard/data.json` | Dashboard-Aggregate (Tag 2); `index.html` folgt an Tag 3 |
+| `dashboard/data.json` | Dashboard-Aggregate (Tag 2) |
 | `data/star/` | Star-Schema-CSVs (Tag 2, siehe Tabelle oben) |
 | `scripts/build_star_schema.py` | Baut Star-Schema und `dashboard/data.json`, prüft Summen gegen den Abruf |
 | `scripts/verify_star_schema.py` | Liest die geschriebenen CSVs und JSON erneut und prüft sie gegeneinander und gegen den Abruf |
@@ -110,6 +110,14 @@ diesem Projekt folgt nach dem Dashboard (Serienpaper Nr. 10).
 | `notebooks/` | Kennzahlen-Notebook: mit dem Dashboard |
 | `outputs/` | Excel-KPI-Arbeitsmappe: mit dem Dashboard |
 | `QUESTIONS.md` | Fragenkatalog: Tag 4 |
+
+## Dashboard-Seite (Tag 3, 2026-12-13)
+
+`dashboard/index.html` liest `dashboard/data.json` und berechnet jede Zahl
+im Browser: 13 Geschäftsfragen, jede mit eigenem Diagrammtyp, Slicer für
+Jahr, Länderfokus und Ranking-Maß, eine Statistikzeile unter jedem Panel
+und ein sichtbares Datenquellen-Panel mit allen Einschränkungen. Fehlende
+Zellen werden als fehlend gezeigt, nie als null.
 
 ## Build
 
@@ -120,6 +128,6 @@ python3 scripts/build_star_schema.py   # Star-Schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # geschriebene Ausgaben prüfen
 ```
 
-Dashboard-Seite, Power-BI-Paket, Datenmodell-Seite und die
+Power-BI-Paket, Datenmodell-Seite und die
 übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe,
 Datenwörterbuch) entstehen stufenweise vom 11. bis 20. Dezember 2026.

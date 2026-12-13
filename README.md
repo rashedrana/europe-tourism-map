@@ -93,6 +93,20 @@ the same series standard as the Energy, Industry, EV, Sales, Accident Black
 Spots and HR Analytics dashboards. A scientific paper on this project follows
 after the dashboard (series paper #10).
 
+## Dashboard page (Day 3, 2026-12-13)
+
+`dashboard/index.html` reads `dashboard/data.json` and computes every
+number in the browser: 13 business questions, each with its own visual
+type (monthly trend, country ranking, domestic/foreign split, seasonality
+heatmap, recovery waterfall, indexed recovery lines, region treemap,
+foreign-share vs seasonality bubble chart, Germany deep dive, waffle,
+gauge, small multiples, peak-month concentration), year / country-focus /
+ranking-measure slicers, a statistics line under every panel, and a visible
+data-source panel with the caveats. Missing cells (Cyprus 2020, the
+Portuguese and Dutch regions before 2023, French overseas splits) are shown
+as missing, never as zero. Serve the folder over HTTP to view it locally:
+`python3 -m http.server --directory dashboard`.
+
 ## Project layout
 
 | Path | What it is |
@@ -101,7 +115,8 @@ after the dashboard (series paper #10).
 | `scripts/verify_pull.py` | Day 1 verifier: structure, counts, NUTS-2 subset, Germany spot checks (exit 1 on any mismatch) |
 | `data/raw/` | Raw Eurostat JSON-stat pull (local only, gitignored) |
 | `data/verification_day1.json` | Machine-readable Day 1 verification report |
-| `dashboard/data.json` | Dashboard aggregates (Day 2); `index.html` follows Day 3 |
+| `dashboard/data.json` | Dashboard aggregates (Day 2) |
+| `dashboard/index.html` | Interactive dashboard page (Day 3, Chart.js) |
 | `data/star/` | Star-schema CSVs (Day 2, see table above) |
 | `scripts/build_star_schema.py` | Builds the star schema and `dashboard/data.json`, verifies totals against the pull |
 | `scripts/verify_star_schema.py` | Re-reads the written CSVs and JSON and checks them against each other and the pull |
@@ -120,7 +135,7 @@ python3 scripts/build_star_schema.py   # star schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # check the written outputs
 ```
 
-The dashboard page, Power BI package, Data Model page and the
+The Power BI package, Data Model page and the
 remaining series artefacts (queries.sql, notebook, KPI workbook, data
 dictionary, README_DE.md) are built in stages over 11–20 December 2026;
 see the stage log in the project notes.
