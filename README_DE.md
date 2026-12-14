@@ -119,6 +119,17 @@ Jahr, Länderfokus und Ranking-Maß, eine Statistikzeile unter jedem Panel
 und ein sichtbares Datenquellen-Panel mit allen Einschränkungen. Fehlende
 Zellen werden als fehlend gezeigt, nie als null.
 
+## Fragenkatalog und Power-BI-Paket (Tag 4, 2026-12-14)
+
+`QUESTIONS.md` ist der Fragenkatalog: die 13 Dashboard-Fragen, jede mit
+Diagrammtyp und geprüfter Antwort für 2025 aus `dashboard/data.json`
+(EU 3.144,7 Mio. Übernachtungen, 48,9 % ausländisch; Italien 535,5 Mio.;
+Kanaren größte Region mit 102,3 Mio.). Der Ordner `powerbi/` enthält das
+Nachbau-Paket: `model_diagram.md`, `DAX_measures.md` (kopierfertige
+Measures, Basisjahr 2021, fehlend nie null) und `layout_spec.md`
+(Drei-Seiten-Layout wie die Web-Seite). Keine .pbix im Repo; Paket plus
+CSVs in `data/star/` sind das Rezept.
+
 ## Build
 
 ```bash
@@ -128,6 +139,6 @@ python3 scripts/build_star_schema.py   # Star-Schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # geschriebene Ausgaben prüfen
 ```
 
-Power-BI-Paket, Datenmodell-Seite und die
+Datenmodell-Seite und die
 übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe,
 Datenwörterbuch) entstehen stufenweise vom 11. bis 20. Dezember 2026.

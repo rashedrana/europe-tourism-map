@@ -126,6 +126,20 @@ as missing, never as zero. Serve the folder over HTTP to view it locally:
 | `outputs/` | Excel KPI workbook: with the dashboard |
 | `QUESTIONS.md` | Business question bank: Day 4 |
 
+## Question bank and Power BI package (Day 4, 2026-12-14)
+
+`QUESTIONS.md` is the question bank: the 13 dashboard questions, each with
+its visual type and a verified answer for 2025 computed from
+`dashboard/data.json` (EU 3,144.7 million nights, 48.9% foreign; Italy
+535.5 million; Canarias the largest region at 102.3 million; foreign share
+and peak-month share are uncorrelated across regions, r = 0.02). The
+`powerbi/` folder holds the rebuild package: `model_diagram.md` (star
+schema, verified row counts, relationships), `DAX_measures.md` (copy-paste
+measures with the same definitions as the web page, 2021 recovery base,
+missing never zero, plus 2025 check figures) and `layout_spec.md`
+(three-page layout mirroring the web panels). No .pbix is committed; the
+package plus the `data/star/` CSVs are the recipe.
+
 ## Build
 
 ```bash
@@ -135,7 +149,7 @@ python3 scripts/build_star_schema.py   # star schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # check the written outputs
 ```
 
-The Power BI package, Data Model page and the
+The Data Model page and the
 remaining series artefacts (queries.sql, notebook, KPI workbook, data
 dictionary, README_DE.md) are built in stages over 11–20 December 2026;
 see the stage log in the project notes.
