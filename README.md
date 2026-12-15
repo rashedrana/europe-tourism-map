@@ -7,7 +7,8 @@ a Power BI package (star schema, DAX, layout spec).
 
 **Live dashboard:** coming 20 December 2026:
 https://rashedrana.github.io/dashboards/europe-tourism-map/
-**Data Model page:** coming 15 December 2026
+**Data Model page:** `dashboard/model.html` (Day 5, 2026-12-15), linked
+from the dashboard header
 
 ## Dataset: read this first
 
@@ -117,6 +118,7 @@ as missing, never as zero. Serve the folder over HTTP to view it locally:
 | `data/verification_day1.json` | Machine-readable Day 1 verification report |
 | `dashboard/data.json` | Dashboard aggregates (Day 2) |
 | `dashboard/index.html` | Interactive dashboard page (Day 3, Chart.js) |
+| `dashboard/model.html` | Data Model page: star-schema diagram, table dictionary, cleaning notes (Day 5) |
 | `data/star/` | Star-schema CSVs (Day 2, see table above) |
 | `scripts/build_star_schema.py` | Builds the star schema and `dashboard/data.json`, verifies totals against the pull |
 | `scripts/verify_star_schema.py` | Re-reads the written CSVs and JSON and checks them against each other and the pull |
@@ -140,6 +142,19 @@ missing never zero, plus 2025 check figures) and `layout_spec.md`
 (three-page layout mirroring the web panels). No .pbix is committed; the
 package plus the `data/star/` CSVs are the recipe.
 
+## Data Model page (Day 5, 2026-12-15)
+
+`dashboard/model.html` documents the model behind the dashboard in the
+series format: an SVG star-schema diagram (3 dimensions, 3 facts, with
+`fact_eu_annual` shown standalone because Eurostat publishes the EU
+aggregate annually only), a table dictionary with the verified row counts
+(19,585 model rows in total), the five Power BI relationships, and a
+cleaning section covering the NUTS 2024 filter (274 raw codes down to
+244 regions), the 264 missing region-month cells, the 157 blank French
+overseas splits, and the two visible EU reconciliation differences. The
+dashboard header already links to it. Every number was rechecked against
+the CSVs with `scripts/verify_star_schema.py` before writing.
+
 ## Build
 
 ```bash
@@ -149,7 +164,6 @@ python3 scripts/build_star_schema.py   # star schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # check the written outputs
 ```
 
-The Data Model page and the
-remaining series artefacts (queries.sql, notebook, KPI workbook, data
-dictionary, README_DE.md) are built in stages over 11–20 December 2026;
-see the stage log in the project notes.
+The remaining series artefacts (queries.sql, notebook, KPI workbook and
+data dictionary) are built in stages over 11–20 December 2026; see the
+stage log in the project notes.

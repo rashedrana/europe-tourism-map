@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europe's Tourism Map: Data Model</title>
+<meta name="description" content="Star schema data model, table dictionary and data cleaning behind the Europe's Tourism Map dashboard by Rashed Rana. Data: Eurostat tour_occ_nin2m, CC BY 4.0.">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#68727e; --border:#e3e7ec;
+  --accent:#1d4ed8; --accent2:#0e7490;
+  --shadow:0 6px 22px rgba(20,40,70,.08); --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 46px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:25px;line-height:1.2}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5;max-width:760px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+.links a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h3{font-size:13px;letter-spacing:1.1px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;line-height:1.45}
+.lead{font-size:14.5px;line-height:1.65;margin-bottom:14px}
+.lead b{color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.svgb{fill:#ffffff;stroke:#e3e7ec}
+.svgf{fill:#e8effc;stroke:#1d4ed8;stroke-width:1.5}
+.svgsolo{fill:#eef7f9;stroke:#0e7490;stroke-width:1.5;stroke-dasharray:6 4}
+.svgl{stroke:#1d4ed8;stroke-width:1.3;opacity:.55}
+.svgt{fill:#1c2733;font-weight:600}
+.svgs{fill:#68727e}
+.svgn{fill:#1d4ed8;font-weight:600}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+.caption.left{text-align:left}
+.scrollx{overflow-x:auto}
+table.dict{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.dict th{text-align:left;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border)}
+.dict td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.dict tr:last-child td{border-bottom:none}
+.dict td.t{font-weight:700;white-space:nowrap}
+.dict td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.dict .k{color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.7px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-left:8px;vertical-align:2px;text-transform:uppercase}
+.tag.fact{color:var(--accent);border-color:var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subbox{border:1px solid var(--border);border-radius:10px;padding:14px}
+.subbox h4{font-size:13.5px;margin-bottom:6px}
+.subbox p{font-size:13px;color:var(--muted);line-height:1.65}
+ul.clean{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7}
+ul.clean li{margin-bottom:7px}
+code{font-size:12.5px;background:#eef1f4;border-radius:4px;padding:1px 5px}
+.srcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:13px;line-height:1.5}
+.srcgrid .k{font-size:11px;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.srcgrid a{color:var(--accent)}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+footer a{color:var(--accent)}
+@media (max-width:980px){ .srcgrid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:860px){ .cols{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Europe's Tourism Map <span class="thin">Data Model</span></h1>
+      <div class="sub">How the dashboard's star schema is structured, what each table holds, and how the Eurostat pull was cleaned. Data: Eurostat <b>tour_occ_nin2m</b>, monthly tourist nights by NUTS-2 region, 2020 to 2025.</div>
+    </div>
+    <nav class="links">
+      <a href="index.html">Dashboard</a>
+      <a href="model.html" class="on">Data Model</a>
+      <a href="https://github.com/rashedrana/europe-tourism-map">GitHub repo</a>
+      <a href="https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table">Eurostat dataset</a>
+    </nav>
+  </header>
+
+  <p class="lead">Star schema &middot; <b>3 fact tables</b> &middot; <b>3 dimensions</b> &middot; <b>19,585 model rows</b> built from a verified pull of <b>122,471 observations</b>: <b>244 NUTS 2024 regions</b> in the EU-27 (Germany 38), <b>27 countries</b> and <b>72 months</b>, January 2020 to December 2025. Every count on this page was rechecked against the written CSV files and the raw pull by <code>scripts/verify_star_schema.py</code>. Missing cells stay missing. They are never read as zero.</p>
+
+  <section class="panel">
+    <h3>Star schema</h3>
+    <svg viewBox="0 0 1000 420" role="img" aria-label="Star schema diagram: three dimensions above three fact tables, with fact_eu_annual standing alone">
+      <line class="svgl" x1="280" y1="56" x2="400" y2="56"/>
+      <line class="svgl" x1="180" y1="82" x2="500" y2="300"/>
+      <line class="svgl" x1="500" y1="82" x2="170" y2="300"/>
+      <line class="svgl" x1="820" y1="82" x2="170" y2="300"/>
+      <line class="svgl" x1="820" y1="82" x2="500" y2="300"/>
+      <rect class="svgb" x="80" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="180" y="53" text-anchor="middle" font-size="12.5">dim_country</text>
+      <text class="svgs" x="180" y="71" text-anchor="middle" font-size="10.5">27 rows &middot; country_code PK</text>
+      <rect class="svgb" x="400" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="500" y="53" text-anchor="middle" font-size="12.5">dim_region</text>
+      <text class="svgs" x="500" y="71" text-anchor="middle" font-size="10.5">244 rows &middot; region_code PK</text>
+      <rect class="svgb" x="720" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="820" y="53" text-anchor="middle" font-size="12.5">dim_date</text>
+      <text class="svgs" x="820" y="71" text-anchor="middle" font-size="10.5">72 rows &middot; date_key PK</text>
+      <text class="svgn" x="340" y="46" text-anchor="middle" font-size="10">1 &#8594; *</text>
+      <rect class="svgf" x="20" y="300" width="300" height="64" rx="9"/>
+      <text class="svgt" x="170" y="329" text-anchor="middle" font-size="12.5">fact_nights_monthly</text>
+      <text class="svgs" x="170" y="347" text-anchor="middle" font-size="10.5">17,304 rows &middot; region &times; month</text>
+      <rect class="svgf" x="350" y="300" width="300" height="64" rx="9"/>
+      <text class="svgt" x="500" y="329" text-anchor="middle" font-size="12.5">fact_country_monthly</text>
+      <text class="svgs" x="500" y="347" text-anchor="middle" font-size="10.5">1,932 rows &middot; country &times; month</text>
+      <rect class="svgsolo" x="680" y="300" width="300" height="64" rx="9"/>
+      <text class="svgt" x="830" y="329" text-anchor="middle" font-size="12.5">fact_eu_annual</text>
+      <text class="svgs" x="830" y="347" text-anchor="middle" font-size="10.5">6 rows &middot; EU-27 &times; year, standalone</text>
+      <text class="svgn" x="300" y="200" font-size="10">1 &#8594; *</text>
+      <text class="svgn" x="430" y="200" font-size="10">1 &#8594; *</text>
+      <text class="svgn" x="600" y="200" font-size="10">1 &#8594; *</text>
+      <text class="svgn" x="690" y="200" font-size="10">1 &#8594; *</text>
+    </svg>
+    <div class="caption"><code>dim_country</code> joins to <code>dim_region</code> and to <code>fact_country_monthly</code> on <code>country_code</code>; <code>dim_region</code> joins to <code>fact_nights_monthly</code> on <code>region_code</code>; <code>dim_date</code> joins to both monthly facts on <code>date_key</code>. Relationships run one way, from dimensions to facts. <code>fact_eu_annual</code> stands alone on purpose: Eurostat publishes the EU27_2020 aggregate annually only, so it has no month grain to join to <code>dim_date</code>. Drive it with its own year slicer.</div>
+  </section>
+
+  <section class="panel">
+    <h3>Table dictionary</h3>
+    <div class="scrollx"><table class="dict">
+      <tr><th>Table</th><th>Grain</th><th style="text-align:right">Rows</th><th>Key columns and contents</th></tr>
+      <tr><td class="t">dim_country<span class="tag">Dim</span></td><td>one row per EU-27 country</td><td class="n">27</td><td>country_code <span class="k">(PK)</span> &middot; country_name, nuts2_region_count</td></tr>
+      <tr><td class="t">dim_region<span class="tag">Dim</span></td><td>one row per NUTS 2024 region</td><td class="n">244</td><td>region_code <span class="k">(PK)</span>, country_code <span class="k">(FK)</span> &middot; region_name, country_name, is_germany (38 regions marked Yes), first_year_with_data, last_year_with_data, months_present</td></tr>
+      <tr><td class="t">dim_date<span class="tag">Dim</span></td><td>one row per month, 2020-01 to 2025-12</td><td class="n">72</td><td>date_key <span class="k">(PK, YYYYMM)</span> &middot; year, month, month_name, year_month, quarter, season</td></tr>
+      <tr><td class="t">fact_nights_monthly<span class="tag fact">Fact</span></td><td>region and month</td><td class="n">17,304</td><td>date_key, region_code <span class="k">(FKs)</span>, country_code <span class="k">(plain column)</span> &middot; nights_domestic, nights_foreign, nights_total. The split columns are blank in 157 rows where Eurostat reports a total only.</td></tr>
+      <tr><td class="t">fact_country_monthly<span class="tag fact">Fact</span></td><td>country and month</td><td class="n">1,932</td><td>date_key, country_code <span class="k">(FKs)</span> &middot; nights_domestic, nights_foreign, nights_total, from Eurostat's own country rows</td></tr>
+      <tr><td class="t">fact_eu_annual<span class="tag fact">Fact</span></td><td>EU-27 and year</td><td class="n">6</td><td>year <span class="k">(key)</span> &middot; nights_domestic, nights_foreign, nights_total, sum_of_country_annuals, difference. The last two columns keep the reconciliation visible instead of hiding it.</td></tr>
+    </table></div>
+    <div class="caption left">The six tables hold <b>19,585 rows</b> in total. Of the 17,568 possible region and month cells (244 regions &times; 72 months), 17,304 are present and 264 are missing for the reasons listed below. Coverage is stored on <code>dim_region</code> itself: 236 regions have all 72 months, Cyprus has 60 months from 2021, and seven Portuguese and Dutch regions have 36 months from 2023. The CSV files live in the repo under <code>data/star/</code>.</div>
+  </section>
+
+  <section class="panel">
+    <h3>Relationships to create in Power BI</h3>
+    <div class="scrollx"><table class="dict">
+      <tr><th>From</th><th>To</th><th>Cardinality</th><th>Direction</th></tr>
+      <tr><td class="t">fact_nights_monthly[region_code]</td><td>dim_region[region_code]</td><td>many to one</td><td>single</td></tr>
+      <tr><td class="t">fact_nights_monthly[date_key]</td><td>dim_date[date_key]</td><td>many to one</td><td>single</td></tr>
+      <tr><td class="t">fact_country_monthly[country_code]</td><td>dim_country[country_code]</td><td>many to one</td><td>single</td></tr>
+      <tr><td class="t">fact_country_monthly[date_key]</td><td>dim_date[date_key]</td><td>many to one</td><td>single</td></tr>
+      <tr><td class="t">dim_region[country_code]</td><td>dim_country[country_code]</td><td>many to one</td><td>single</td></tr>
+    </table></div>
+    <div class="caption left">Keep <code>fact_nights_monthly[country_code]</code> as a plain column for convenience filters. Do not add a second active relationship from it to <code>dim_country</code>, or Power BI will complain about ambiguous paths through <code>dim_region</code>. The copy-paste DAX measures and the layout spec are in the repo under <code>powerbi/</code>.</div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h3>What one night means</h3>
+      <div class="subbox"><h4>The measure</h4><p>One row counts nights spent at tourist accommodation establishments in one region or country in one month, in the Eurostat unit <code>NR</code>. Travellers are split by residency: <code>DOM</code> domestic, <code>FOR</code> foreign and <code>TOTAL</code> for both together. The build script selects the accommodation category Eurostat codes as <code>I551-I553</code> and reads months <code>M01</code> to <code>M12</code>. The annual <code>TOTAL</code> month row in the pull is used as a check, not stored as a thirteenth month.</p></div>
+    </section>
+    <section class="panel">
+      <h3>Three grains, never mixed</h3>
+      <div class="subbox"><h4>Region, country and EU totals</h4><p>Country totals come from Eurostat's own country rows and EU totals from its EU27_2020 rows. They are never produced by summing regions inside a measure, because region sums differ slightly from the country rows for France and Spain in some years (under 0.01 percent, recorded in <code>data/verification_day2.json</code>). The EU monthly line on the dashboard is the sum of reporting countries, labelled as such, because Eurostat publishes the EU aggregate annually only.</p></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h3>How the data was cleaned</h3>
+    <ul class="clean">
+      <li><b>Nothing was invented and no value was edited.</b> <code>scripts/pull_data.sh</code> pulls the dataset from the free Eurostat Statistics API (unit <code>NR</code>, all three residency categories, 122,471 observations). <code>scripts/build_star_schema.py</code> reshapes that pull into the six tables above and stops with an error if any total disagrees with the pull. <code>scripts/verify_star_schema.py</code> then rereads the written CSV files and <code>dashboard/data.json</code> and checks them against each other and against the pull.</li>
+      <li><b>The region list was filtered to NUTS 2024, EU-27 only.</b> The raw pull carries 827 geo categories and 274 four-character codes at NUTS-2 level. Of those 274, 25 belong to non-EU countries (AL, CH, IS, LI, ME, MK, NO, RS) and 5 are superseded NUTS 2021 codes (PT16, PT17, PT18, NL31, NL33). Removing both groups leaves the official 244 regions. The old codes are excluded, not mapped onto their replacements, because Portugal and the Netherlands redrew boundaries and a one-to-one mapping would invent data.</li>
+      <li><b>264 missing region and month cells stay missing.</b> Five Portuguese regions (PT19, PT1A, PT1B, PT1C, PT1D) and two Dutch regions (NL35, NL36) exist only from 2023 under NUTS 2024, which accounts for 252 cells. Cyprus (CY00) has no 2020 data in this dataset, which accounts for the other 12. Those cells have no fact row at all, so charts show a gap or an explanation, never a zero. This is also why recovery growth on the dashboard starts from 2021, the first year with every country present.</li>
+      <li><b>Blank splits stay blank.</b> Four French overseas regions report total nights but no domestic and foreign split in some months: FRY1 Guadeloupe in 26 months, FRY2 Martinique in 25, FRY3 Guyane in 52 and FRY5 Mayotte in 54. That is 157 rows where <code>nights_domestic</code> and <code>nights_foreign</code> are blank in the CSV and null in the JSON. They are never estimated from the total, and split-based panels skip those regions for the affected years.</li>
+      <li><b>Identities that were verified, not assumed.</b> The annual total equals the sum of its 12 months for every region and country. Domestic plus foreign equals total in every fact row where the split exists, with zero bad rows. Fact keys are unique, every fact region, country and date exists in its dimension, and each region code starts with its country code. Germany spot checks match the figures recorded before the pull exactly: January total nights 22,500,365 in 2020, 3,861,419 in 2021 and 20,955,570 in 2025.</li>
+      <li><b>Two EU differences are kept visible.</b> The EU annual aggregate equals the sum of country annuals exactly in 2021 and in 2023 to 2025. In 2020 it is 3,725,255 nights higher because Cyprus is missing from the country rows, and in 2022 it differs by 120,453 nights (about 0.004 percent). Both differences sit in <code>fact_eu_annual</code> in the <code>difference</code> column, recorded rather than explained away.</li>
+      <li><b>Generated columns are labelled by construction.</b> <code>dim_date</code> is generated for the 72 months with quarter and season derived from the month number. On <code>dim_region</code>, <code>is_germany</code>, <code>first_year_with_data</code>, <code>last_year_with_data</code> and <code>months_present</code> are computed from the pull so slicers and tooltips can show coverage instead of hiding it. Region and country names are Eurostat's own labels from the pull, kept exactly as published.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h3>Data source</h3>
+    <div class="srcgrid">
+      <div><div class="k">Dataset</div>Eurostat <a href="https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table">tour_occ_nin2m</a>: nights spent at tourist accommodation establishments by month and NUTS 2 region (from 2020 onwards)</div>
+      <div><div class="k">Access</div>Eurostat Statistics API, free, no key and no registration. DOI <a href="https://doi.org/10.2908/TOUR_OCC_NIN2M">10.2908/TOUR_OCC_NIN2M</a></div>
+      <div><div class="k">Licence</div>CC BY 4.0. Eurostat is credited here, on the dashboard page and in the repo README files.</div>
+      <div><div class="k">Pull</div>Dataset last updated by Eurostat on 2026-10-20. Pulled 2026-12-11 and widened to all residency categories on 2026-12-12.</div>
+    </div>
+  </section>
+
+  <footer>
+    Model documentation for the Power BI edition of this dashboard. The star schema CSVs live in the repo under <code>data/star/</code>, the build and verification scripts under <code>scripts/</code>, and the DAX measures, layout spec and text model diagram under <code>powerbi/</code>. Source: Eurostat, dataset tour_occ_nin2m, DOI 10.2908/TOUR_OCC_NIN2M, licence CC BY 4.0.
+    Built by <strong>Rashed Rana</strong> &middot; <a href="index.html">Back to the dashboard</a>
+  </footer>
+</div>
+</body>
+</html>

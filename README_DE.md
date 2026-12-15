@@ -7,6 +7,8 @@ Power-BI-Paket (Star-Schema, DAX, Layout-Spezifikation).
 
 **Live-Dashboard:** ab 20. Dezember 2026:
 https://rashedrana.github.io/dashboards/europe-tourism-map/
+**Datenmodell-Seite:** `dashboard/model.html` (Tag 5, 15.12.2026), aus dem
+Dashboard-Kopf verlinkt
 
 ## Datensatz
 
@@ -102,6 +104,8 @@ diesem Projekt folgt nach dem Dashboard (Serienpaper Nr. 10).
 | `data/raw/` | Roher Eurostat-JSON-stat-Abruf (nur lokal, gitignored) |
 | `data/verification_day1.json` | Maschinenlesbarer Prüfbericht für Tag 1 |
 | `dashboard/data.json` | Dashboard-Aggregate (Tag 2) |
+| `dashboard/index.html` | Interaktive Dashboard-Seite (Tag 3, Chart.js) |
+| `dashboard/model.html` | Datenmodell-Seite: Star-Schema-Diagramm, Tabellenverzeichnis, Bereinigungsnotizen (Tag 5) |
 | `data/star/` | Star-Schema-CSVs (Tag 2, siehe Tabelle oben) |
 | `scripts/build_star_schema.py` | Baut Star-Schema und `dashboard/data.json`, prüft Summen gegen den Abruf |
 | `scripts/verify_star_schema.py` | Liest die geschriebenen CSVs und JSON erneut und prüft sie gegeneinander und gegen den Abruf |
@@ -130,6 +134,20 @@ Measures, Basisjahr 2021, fehlend nie null) und `layout_spec.md`
 (Drei-Seiten-Layout wie die Web-Seite). Keine .pbix im Repo; Paket plus
 CSVs in `data/star/` sind das Rezept.
 
+## Datenmodell-Seite (Tag 5, 15.12.2026)
+
+`dashboard/model.html` dokumentiert das Modell hinter dem Dashboard im
+Serienformat: SVG-Diagramm des Star-Schemas (3 Dimensionen, 3 Fakten,
+`fact_eu_annual` eigenständig, weil Eurostat das EU-Aggregat nur jährlich
+veröffentlicht), Tabellenverzeichnis mit den geprüften Zeilenzahlen
+(19.585 Modellzeilen insgesamt), die fünf Power-BI-Beziehungen und ein
+Bereinigungsabschnitt zum NUTS-2024-Filter (274 Rohcodes auf 244 Regionen),
+den 264 fehlenden Regions-Monats-Zellen, den 157 leeren Aufteilungen der
+französischen Überseeregionen und den zwei sichtbaren
+EU-Abgleichsdifferenzen. Der Dashboard-Kopf verlinkt bereits darauf. Jede
+Zahl wurde vor dem Schreiben mit `scripts/verify_star_schema.py` gegen
+die CSVs geprüft.
+
 ## Build
 
 ```bash
@@ -139,6 +157,5 @@ python3 scripts/build_star_schema.py   # Star-Schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # geschriebene Ausgaben prüfen
 ```
 
-Datenmodell-Seite und die
-übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe,
+Die übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe und
 Datenwörterbuch) entstehen stufenweise vom 11. bis 20. Dezember 2026.
