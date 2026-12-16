@@ -27,8 +27,11 @@ Eurostat on 2026-10-20; pulled 2026-12-11, widened 2026-12-12.
 
 ## Verified counts (Day 1 pull, 2026-12-11)
 
-Counted from `data/raw/tour_occ_nin2m.json` by `scripts/verify_pull.py`.
-No number here is invented; re-run the verifier to reproduce every figure.
+Counted from the Day 1 pull by `scripts/verify_pull.py`. No number here is
+invented. Note: the raw file was widened on Day 2 to all three residency
+categories (122,471 observations), so re-running the verifier today reports
+122,471 value entries; the TOTAL subset counts below (41,619 observations,
+19,176 monthly cells, the Germany spot checks) still reproduce exactly.
 
 | What | Count |
 |---|---|
@@ -84,11 +87,12 @@ equals the sum of country annuals exactly in 2021 and 2023 to 2025, and
 differs in 2020 (Cyprus missing) and 2022 (120,453 nights, 0.004 percent,
 recorded in the verification report, not explained away).
 
-## Planned scope
+## Scope
 
-Business questions, each with its own visual type (seasonal heatmaps,
-regional treemap and choropleth-style ranking, COVID recovery slope chart,
-top-region funnel, domestic vs foreign split, Germany deep dive, and more),
+13 business questions, each with its own visual type (monthly trend,
+country ranking, domestic/foreign split, seasonality heatmap, recovery
+waterfall, indexed recovery lines, region treemap, foreign-share bubble,
+Germany deep dive, waffle, gauge, small multiples, peak-month ranking),
 with a statistics line under every panel and a visible data-source panel:
 the same series standard as the Energy, Industry, EV, Sales, Accident Black
 Spots and HR Analytics dashboards. A scientific paper on this project follows
@@ -124,8 +128,8 @@ as missing, never as zero. Serve the folder over HTTP to view it locally:
 | `scripts/verify_star_schema.py` | Re-reads the written CSVs and JSON and checks them against each other and the pull |
 | `data/verification_day2.json` | Machine-readable Day 2 verification report |
 | `powerbi/` | Power BI package (DAX, layout spec, model diagram): Day 4 |
-| `notebooks/` | Key-numbers notebook: with the dashboard |
-| `outputs/` | Excel KPI workbook: with the dashboard |
+| `notebooks/` | Key-numbers notebook: planned before publish, not in the repo yet |
+| `outputs/` | Excel KPI workbook: planned before publish, not in the repo yet |
 | `QUESTIONS.md` | Business question bank: Day 4 |
 
 ## Question bank and Power BI package (Day 4, 2026-12-14)
@@ -167,3 +171,19 @@ python3 scripts/verify_star_schema.py   # check the written outputs
 The remaining series artefacts (queries.sql, notebook, KPI workbook and
 data dictionary) are built in stages over 11–20 December 2026; see the
 stage log in the project notes.
+
+## Verification pass (Day 6, 2026-12-16)
+
+A full recheck before site integration, with no data changes. Both verifier
+scripts pass (`verify_pull.py` spot checks exact, `verify_star_schema.py`
+all checks green). Every figure in `QUESTIONS.md`, this README, the Power BI
+package and the Data Model page was recomputed from `dashboard/data.json`
+and matched, including the exact DAX check figures (EU 3,144,708,979;
+Italy 535,463,245; Germany 440,187,561; Canarias 102,327,700). The dashboard
+script was run headlessly across all 486 slicer combinations (6 years,
+27 focus countries, 3 ranking measures): every panel rendered, all 13
+statistics lines filled, no NaN or undefined values, and the Cyprus 2020
+gauge stays empty by design. Both pages and `data.json` serve with HTTP 200.
+The only fixes were documentation: the scope section above now lists the
+visual types actually built, and the layout table no longer presents the
+notebook and KPI workbook as already present.

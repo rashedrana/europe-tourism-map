@@ -28,8 +28,12 @@ NUTS-2-Daten für 2012–2019 gibt es in diesem Datensatz nicht.
 
 ## Geprüfte Zahlen (Abruf Tag 1, 2026-12-11)
 
-Gezählt aus `data/raw/tour_occ_nin2m.json` mit `scripts/verify_pull.py`.
-Keine Zahl ist erfunden; der Prüfer reproduziert jede Zahl.
+Gezählt aus dem Abruf von Tag 1 mit `scripts/verify_pull.py`. Keine Zahl ist
+erfunden. Hinweis: Die Rohdatei wurde an Tag 2 auf alle drei
+Herkunftskategorien erweitert (122.471 Beobachtungen); der Prüfer meldet
+heute also 122.471 Werte. Die TOTAL-Zahlen unten (41.619 Beobachtungen,
+19.176 monatliche Zellen, die Deutschland-Stichproben) reproduzieren sich
+weiterhin exakt.
 
 | Was | Anzahl |
 |---|---|
@@ -85,15 +89,17 @@ EU-Jahresaggregat entspricht 2021 und 2023 bis 2025 exakt der Summe der
 Länderjahre und weicht 2020 (Zypern fehlt) und 2022 (120.453 Nächte,
 0,004 Prozent, im Prüfbericht festgehalten) ab.
 
-## Geplanter Umfang
+## Umfang
 
-Geschäftsfragen, jede mit eigenem Visualisierungstyp (saisonale Heatmaps,
-regionales Treemap und Ranking, COVID-Erholungskurve, Top-Regionen-Funnel,
-Aufteilung Inland/Ausland, Deutschland-Vertiefung u. v. m.), mit einer
-Statistikzeile unter jedem Panel und einem sichtbaren Datenquellen-Panel:
-derselbe Serienstandard wie die Dashboards Energy, Industry, EV, Sales,
-Accident Black Spots und HR Analytics. Eine wissenschaftliche Arbeit zu
-diesem Projekt folgt nach dem Dashboard (Serienpaper Nr. 10).
+13 Geschäftsfragen, jede mit eigenem Visualisierungstyp (Monatstrend,
+Länderranking, Aufteilung Inland/Ausland, Saisonalitäts-Heatmap,
+Erholungs-Wasserfall, indexierte Erholungslinien, Regionen-Treemap,
+Auslandsanteil-Bubble, Deutschland-Vertiefung, Waffle, Gauge, Small
+Multiples, Peak-Monats-Ranking), mit einer Statistikzeile unter jedem Panel
+und einem sichtbaren Datenquellen-Panel: derselbe Serienstandard wie die
+Dashboards Energy, Industry, EV, Sales, Accident Black Spots und HR
+Analytics. Eine wissenschaftliche Arbeit zu diesem Projekt folgt nach dem
+Dashboard (Serienpaper Nr. 10).
 
 ## Projektstruktur
 
@@ -111,8 +117,8 @@ diesem Projekt folgt nach dem Dashboard (Serienpaper Nr. 10).
 | `scripts/verify_star_schema.py` | Liest die geschriebenen CSVs und JSON erneut und prüft sie gegeneinander und gegen den Abruf |
 | `data/verification_day2.json` | Maschinenlesbarer Prüfbericht für Tag 2 |
 | `powerbi/` | Power-BI-Paket (DAX, Layout-Spezifikation, Modelldiagramm): Tag 4 |
-| `notebooks/` | Kennzahlen-Notebook: mit dem Dashboard |
-| `outputs/` | Excel-KPI-Arbeitsmappe: mit dem Dashboard |
+| `notebooks/` | Kennzahlen-Notebook: vor der Veröffentlichung geplant, noch nicht im Repo |
+| `outputs/` | Excel-KPI-Arbeitsmappe: vor der Veröffentlichung geplant, noch nicht im Repo |
 | `QUESTIONS.md` | Fragenkatalog: Tag 4 |
 
 ## Dashboard-Seite (Tag 3, 2026-12-13)
@@ -159,3 +165,21 @@ python3 scripts/verify_star_schema.py   # geschriebene Ausgaben prüfen
 
 Die übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe und
 Datenwörterbuch) entstehen stufenweise vom 11. bis 20. Dezember 2026.
+
+## Prüfungsdurchlauf (Tag 6, 2026-12-16)
+
+Eine vollständige Nachprüfung vor der Site-Integration, ohne
+Datenänderungen. Beide Prüfer laufen grün (`verify_pull.py` mit exakten
+Stichproben, `verify_star_schema.py` mit allen Checks). Jede Zahl in
+`QUESTIONS.md`, dieser README, dem Power-BI-Paket und der
+Datenmodell-Seite wurde aus `dashboard/data.json` neu berechnet und stimmte
+überein, auch die exakten DAX-Prüfzahlen (EU 3.144.708.979; Italien
+535.463.245; Deutschland 440.187.561; Canarias 102.327.700). Das
+Dashboard-Skript lief headless über alle 486 Slicer-Kombinationen (6 Jahre,
+27 Fokusländer, 3 Ranking-Maße): Jedes Panel rendert, alle 13
+Statistikzeilen sind gefüllt, keine NaN- oder undefined-Werte, und das
+Zypern-Gauge für 2020 bleibt absichtlich leer. Beide Seiten und `data.json`
+antworten mit HTTP 200. Die einzigen Korrekturen waren dokumentarisch: Der
+Umfangsabschnitt nennt jetzt die tatsächlich gebauten Visualisierungstypen,
+und die Struktur-Tabelle stellt Notebook und KPI-Arbeitsmappe nicht mehr als
+bereits vorhanden dar.
