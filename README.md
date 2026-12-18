@@ -128,9 +128,12 @@ as missing, never as zero. Serve the folder over HTTP to view it locally:
 | `scripts/verify_star_schema.py` | Re-reads the written CSVs and JSON and checks them against each other and the pull |
 | `data/verification_day2.json` | Machine-readable Day 2 verification report |
 | `powerbi/` | Power BI package (DAX, layout spec, model diagram): Day 4 |
-| `notebooks/` | Key-numbers notebook: planned before publish, not in the repo yet |
-| `outputs/` | Excel KPI workbook: planned before publish, not in the repo yet |
+| `notebooks/key_numbers.ipynb` | Key-numbers notebook: headline figures recomputed from the star schema (Day 8) |
+| `outputs/Europe_Tourism_KPI_Workbook.xlsx` | Excel KPI workbook, 8 sheets (Day 8) |
 | `QUESTIONS.md` | Business question bank: Day 4 |
+| `queries.sql` | SQL versions of the 13 questions plus reconciliation and coverage checks (Day 8) |
+| `DATA_DICTIONARY.md` | Table and column dictionary with caveats (Day 8) |
+| `PIPELINE.md` + `scripts/etl_pipeline.py` | ETL pipeline doc and one-command runner (Day 8) |
 
 ## Question bank and Power BI package (Day 4, 2026-12-14)
 
@@ -168,9 +171,9 @@ python3 scripts/build_star_schema.py   # star schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # check the written outputs
 ```
 
-The remaining series artefacts (queries.sql, notebook, KPI workbook and
-data dictionary) are built in stages over 11–20 December 2026; see the
-stage log in the project notes.
+Or run the whole pipeline with one command (see `PIPELINE.md`):
+`python3 scripts/etl_pipeline.py` offline, or with `--pull` to fetch fresh
+Eurostat data first.
 
 ## Verification pass (Day 6, 2026-12-16)
 
@@ -187,3 +190,21 @@ gauge stays empty by design. Both pages and `data.json` serve with HTTP 200.
 The only fixes were documentation: the scope section above now lists the
 visual types actually built, and the layout table no longer presents the
 notebook and KPI workbook as already present.
+
+## Series artefacts (Day 8, 2026-12-18)
+
+The remaining series artefacts, all computed from the verified star
+schema: `queries.sql` (SQL versions of the 13 dashboard questions plus
+EU reconciliation and coverage checks, tested on SQLite; Q8 requires a
+full 12-month domestic/foreign split so Mayotte, with one split month in
+2025, is excluded exactly as on the dashboard, 240 regions),
+`notebooks/key_numbers.ipynb` (headline figures recomputed from
+`data/star/`, outputs from a real execution), 
+`outputs/Europe_Tourism_KPI_Workbook.xlsx` (8 sheets: README, EU annual,
+country annual, country 2025 ranking, region 2025 top 25, Germany regions
+2025, monthly EU and Germany, seasonality 2025), `DATA_DICTIONARY.md`
+(every table and column, missing-cell rules, verified identities) and
+`PIPELINE.md` with `scripts/etl_pipeline.py` (one command runs verify,
+build, verify; `--pull` fetches fresh Eurostat data first). The offline
+pipeline run reproduced `dashboard/data.json` and all six star CSVs
+byte-identical, so no published number moved.

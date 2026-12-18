@@ -117,9 +117,12 @@ Dashboard (Serienpaper Nr. 10).
 | `scripts/verify_star_schema.py` | Liest die geschriebenen CSVs und JSON erneut und prüft sie gegeneinander und gegen den Abruf |
 | `data/verification_day2.json` | Maschinenlesbarer Prüfbericht für Tag 2 |
 | `powerbi/` | Power-BI-Paket (DAX, Layout-Spezifikation, Modelldiagramm): Tag 4 |
-| `notebooks/` | Kennzahlen-Notebook: vor der Veröffentlichung geplant, noch nicht im Repo |
-| `outputs/` | Excel-KPI-Arbeitsmappe: vor der Veröffentlichung geplant, noch nicht im Repo |
+| `notebooks/key_numbers.ipynb` | Kennzahlen-Notebook: Kernzahlen aus dem Star-Schema neu berechnet (Tag 8) |
+| `outputs/Europe_Tourism_KPI_Workbook.xlsx` | Excel-KPI-Arbeitsmappe, 8 Blätter (Tag 8) |
 | `QUESTIONS.md` | Fragenkatalog: Tag 4 |
+| `queries.sql` | SQL-Versionen der 13 Fragen plus Abgleich- und Abdeckungsprüfungen (Tag 8) |
+| `DATA_DICTIONARY.md` | Tabellen- und Spaltenwörterbuch mit Hinweisen (Tag 8) |
+| `PIPELINE.md` + `scripts/etl_pipeline.py` | ETL-Pipeline-Doku und Ein-Befehl-Läufer (Tag 8) |
 
 ## Dashboard-Seite (Tag 3, 2026-12-13)
 
@@ -163,8 +166,9 @@ python3 scripts/build_star_schema.py   # Star-Schema + dashboard/data.json
 python3 scripts/verify_star_schema.py   # geschriebene Ausgaben prüfen
 ```
 
-Die übrigen Serien-Artefakte (queries.sql, Notebook, KPI-Arbeitsmappe und
-Datenwörterbuch) entstehen stufenweise vom 11. bis 20. Dezember 2026.
+Oder die ganze Pipeline mit einem Befehl (siehe `PIPELINE.md`):
+`python3 scripts/etl_pipeline.py` offline, mit `--pull` zuerst frische
+Eurostat-Daten abrufen.
 
 ## Prüfungsdurchlauf (Tag 6, 2026-12-16)
 
@@ -183,3 +187,22 @@ antworten mit HTTP 200. Die einzigen Korrekturen waren dokumentarisch: Der
 Umfangsabschnitt nennt jetzt die tatsächlich gebauten Visualisierungstypen,
 und die Struktur-Tabelle stellt Notebook und KPI-Arbeitsmappe nicht mehr als
 bereits vorhanden dar.
+
+## Serien-Artefakte (Tag 8, 2026-12-18)
+
+Die übrigen Serien-Artefakte, alle aus dem geprüften Star-Schema
+berechnet: `queries.sql` (SQL-Versionen der 13 Dashboard-Fragen plus
+EU-Abgleich und Abdeckungsprüfung, auf SQLite getestet; Q8 verlangt eine
+vollständige 12-monatige Inlands-/Auslandsaufteilung, sodass Mayotte mit
+einem aufgeteilten Monat 2025 wie auf dem Dashboard ausgeschlossen ist,
+240 Regionen), `notebooks/key_numbers.ipynb` (Kernzahlen aus `data/star/`
+neu berechnet, Ausgaben aus einer echten Ausführung),
+`outputs/Europe_Tourism_KPI_Workbook.xlsx` (8 Blätter: README, EU
+jährlich, Land jährlich, Länder-Ranking 2025, Top 25 Regionen 2025,
+deutsche Regionen 2025, monatlich EU und Deutschland, Saisonalität 2025),
+`DATA_DICTIONARY.md` (jede Tabelle und Spalte, Regeln für fehlende Zellen,
+geprüfte Identitäten) und `PIPELINE.md` mit `scripts/etl_pipeline.py`
+(ein Befehl: prüfen, bauen, prüfen; `--pull` ruft zuerst frische
+Eurostat-Daten ab). Der Offline-Lauf erzeugte `dashboard/data.json` und
+alle sechs Star-CSVs byte-identisch, keine veröffentlichte Zahl hat sich
+bewegt.
